@@ -31,6 +31,30 @@ function operate(a, b, operation) {
     };
 };
 
+document.addEventListener("keyup", event => {
+    number.forEach(item => {
+        if (item.textContent === event.key) {
+            item.click();
+        };
+    });
+    if (event.key === "Backspace") {
+        del.click();
+    } else if (event.key === "Escape" || event.key === "Delete") {
+        clear.click();
+    } else if (event.key === "Enter" || event.key === "=") {
+        equals.click();
+    } else if (event.key === ".") {
+        decimal.click();
+    } else if (event.key === "Alt") {
+        negate.click();
+    };
+    operator.forEach(item => {
+        if (event.key === item.textContent) {
+            item.click();
+        };
+    });
+});
+
 const display = document.querySelector("#display");
 
 const number = document.querySelectorAll(".number");
