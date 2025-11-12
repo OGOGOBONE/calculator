@@ -165,8 +165,12 @@ function createEqualsFunctionality() {
     equals.addEventListener("click", () => {
         if (a === "" || b === "") {
             a = a;
-        } else if (operation === "divide" && a === "0") {
+        } else if (operation === "divide" && (a === "0" || a === "0.")) {
             alert("Who taught you math... Everybody knows you can't divide by zero!");
+            let temp = b;
+            clear.click();
+            b = temp;
+            display.textContent = b;
         } else {
         a = Number(a);
         b = Number(b);
