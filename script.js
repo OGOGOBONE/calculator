@@ -40,8 +40,19 @@ const number = document.querySelectorAll(".number");
 
 function createNumberFunctionality() {
     number.forEach(item => item.addEventListener("click", () => {
-        working = working + item.textContent;
-        display.textContent = working;
+        if (operation === "" && a !== "") {
+            a = "";
+            working = item.textContent;
+            display.textContent = working;
+        } else if (operation !== "" && b !== "") {
+            working = "";
+            b = "";
+            working = working + item.textContent;
+            display.textContent = working;
+        } else {
+            working = working + item.textContent;
+            display.textContent = working;
+        };
     }));
 };
 
@@ -69,6 +80,11 @@ function createClearFunctionality() {
         working = "";
         a = "";
         b = "";
+        operator.forEach(item => {
+            if (item.id === operation) {
+                item.classList.remove("selected");
+            };
+        });    
         operation = "";
         display.textContent = working;
     });
@@ -81,10 +97,11 @@ const negate = document.querySelector("#negate");
 function createNegateFunctionality() {
     negate.addEventListener("click", () => {
         if (working.charAt(0) !== "-") {
-            working = "-" + working;
+            working = ("-" + working);
         } else {
             working = working.slice(1);
         };
+        a = working;
         display.textContent = working;
     });
 };
@@ -97,6 +114,9 @@ function createDeleteFunctionality() {
     del.addEventListener("click", () => {
         working = working.slice(0, -1);
         display.textContent = working;
+        if (b !== "") {
+            a = working;
+        };
     });
 };
 
@@ -106,14 +126,27 @@ const operator = document.querySelectorAll(".operator");
 
 function createOperatorFunctionality() {
     operator.forEach(item => item.addEventListener("click", () => {
-        if (operation === "" && a === "") {
+        item.classList.add("selected");
+        if (working === "") {
+            working = working;
+        } else if (operation === "" && a === "") {
             a = working;
             working = "";
             operation = item.id;
-        } else if (working === "") {
+        } else if (a !== "" && working !== "") {
+            equals.click();
             operation = item.id;
+            operator.forEach(item => {
+                if (item.id === operation) {
+                    item.classList.add("selected");
+                };
+            });
         };
-        display.textContent = working;
+        operator.forEach(item => {
+            if (item.id !== operation) {
+                item.classList.remove("selected");
+            };
+        });
     }));
 };
 
@@ -123,13 +156,25 @@ const equals = document.querySelector("#equals");
 
 function createEqualsFunctionality() {
     equals.addEventListener("click", () => {
+        if (a === "") {
+            working = working;
+        } else if (operation === "divide" && working === "0") {
+            working = "Fool!";
+            display.textContent = working;
+        } else if (b === "") {
         b = working;
         a = Number(a);
         b = Number(b);
         a = operate(a, b, operation).toString();
-        working = Math.round(a * 10000)/10000;
+        working = (Math.round(a * 10000)/10000).toString();
         display.textContent = working;
-        working = a;
+        operator.forEach(item => {
+            if (item.id === operation) {
+                item.classList.remove("selected");
+            };
+        });    
+        operation = "";
+        };
     });
 };
 

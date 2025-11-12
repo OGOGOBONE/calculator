@@ -60,3 +60,8 @@ button {
     background-color: black;
     color: white;
 }
+
+.operator.selected {
+    background-color: white;
+    color: orange;
+}
