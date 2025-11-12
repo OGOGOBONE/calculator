@@ -1,20 +1,19 @@
 function add(a, b) {
-    return a + b;
+    return b + a;
 };
 
 function subtract(a, b) {
-    return a - b;
+    return b - a;
 };
 
 function multiply(a, b) {
-    return a * b;
+    return b * a;
 };
 
 function divide(a, b) {
-    return a / b;
+    return b / a;
 };
 
-let working = "";
 let a = "";
 let b = "";
 let operation = "";
@@ -32,26 +31,20 @@ function operate(a, b, operation) {
     };
 };
 
-let input = 0;
-
 const display = document.querySelector("#display");
 
 const number = document.querySelectorAll(".number");
 
 function createNumberFunctionality() {
     number.forEach(item => item.addEventListener("click", () => {
-        if (operation === "" && a !== "") {
-            a = "";
-            working = item.textContent;
-            display.textContent = working;
-        } else if (operation !== "" && b !== "") {
-            working = "";
+        if (operation === "" && b !== "") {
             b = "";
-            working = working + item.textContent;
-            display.textContent = working;
+        };
+        if (a === "" && item.textContent === "0") {
+            a = a;
         } else {
-            working = working + item.textContent;
-            display.textContent = working;
+            a = a + item.textContent;
+            display.textContent = a;
         };
     }));
 };
@@ -62,12 +55,15 @@ const decimal = document.querySelector("#decimal");
 
 function createDecimalFunctionality() {
     decimal.addEventListener("click", () => {
-        if (working.includes(".")) {
-            return working = working;
+        if (a.includes(".")) {
+            return a = a;
+        } else if (a === "") {
+            a = "0.";
+            display.textContent = a;
         } else {
-            working = working + decimal.textContent;
-            display.textContent = working;
-        }
+            a = a + decimal.textContent;
+            display.textContent = a;
+        };
     });
 };
 
@@ -77,7 +73,6 @@ const clear = document.querySelector("#clear");
 
 function createClearFunctionality() {
     clear.addEventListener("click", () => {
-        working = "";
         a = "";
         b = "";
         operator.forEach(item => {
@@ -86,7 +81,7 @@ function createClearFunctionality() {
             };
         });    
         operation = "";
-        display.textContent = working;
+        display.textContent = a;
     });
 };
 
@@ -96,13 +91,21 @@ const negate = document.querySelector("#negate");
 
 function createNegateFunctionality() {
     negate.addEventListener("click", () => {
-        if (working.charAt(0) !== "-") {
-            working = ("-" + working);
-        } else {
-            working = working.slice(1);
-        };
-        a = working;
-        display.textContent = working;
+        if (a === display.textContent) {
+            if (a.charAt(0) !== "-") {
+                a = ("-" + a);
+            } else {
+                a = a.slice(1);
+            };
+            display.textContent = a;
+        } else if (b === display.textContent) {
+            if (b.charAt(0) !== "-") {
+                b = ("-" + b);
+            } else {
+                b = b.slice(1);
+            };
+            display.textContent = b;
+        }
     });
 };
 
@@ -112,10 +115,11 @@ const del = document.querySelector("#delete");
 
 function createDeleteFunctionality() {
     del.addEventListener("click", () => {
-        working = working.slice(0, -1);
-        display.textContent = working;
-        if (b !== "") {
-            a = working;
+        if (a === "") {
+            clear.click();
+        } else {
+        a = a.slice(0, -1);
+        display.textContent = a;
         };
     });
 };
@@ -126,14 +130,9 @@ const operator = document.querySelectorAll(".operator");
 
 function createOperatorFunctionality() {
     operator.forEach(item => item.addEventListener("click", () => {
-        item.classList.add("selected");
-        if (working === "") {
-            working = working;
-        } else if (operation === "" && a === "") {
-            a = working;
-            working = "";
-            operation = item.id;
-        } else if (a !== "" && working !== "") {
+        if (display.textContent === "") {
+            a = a;
+        } else if (b !== "" && a !== "") {
             equals.click();
             operation = item.id;
             operator.forEach(item => {
@@ -141,12 +140,20 @@ function createOperatorFunctionality() {
                     item.classList.add("selected");
                 };
             });
-        };
-        operator.forEach(item => {
-            if (item.id !== operation) {
-                item.classList.remove("selected");
-            };
-        });
+        } else if ((operation !== item.id && operation !== "") || a === "") {
+            item.classList.add("selected");
+            operation = item.id;
+            operator.forEach(item => {
+                if (item.id !== operation) {
+                    item.classList.remove("selected");
+                };
+            });
+        } else {
+            item.classList.add("selected");
+            b = a;
+            a = "";
+            operation = item.id;
+        }
     }));
 };
 
@@ -156,18 +163,18 @@ const equals = document.querySelector("#equals");
 
 function createEqualsFunctionality() {
     equals.addEventListener("click", () => {
-        if (a === "") {
-            working = working;
-        } else if (operation === "divide" && working === "0") {
-            working = "Fool!";
-            display.textContent = working;
-        } else if (b === "") {
-        b = working;
+        if (a === "" || b === "") {
+            a = a;
+        } else if (operation === "divide" && a === "0") {
+            alert("Who taught you math... Everybody knows you can't divide by zero!");
+        } else {
         a = Number(a);
         b = Number(b);
         a = operate(a, b, operation).toString();
-        working = (Math.round(a * 10000)/10000).toString();
-        display.textContent = working;
+        a = (Math.round(a * 10000)/10000).toString();
+        display.textContent = a;
+        b = a;
+        a = "";
         operator.forEach(item => {
             if (item.id === operation) {
                 item.classList.remove("selected");
